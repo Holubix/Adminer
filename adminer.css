@@ -1,0 +1,1027 @@
+/*!
+ * Adminer Theme - adminer-terminal.css
+ *
+ * @autor Antonín Holub
+ * @created with the help of Claude and Codext — many iterations of trial, error, and feedback to get the CRT vibe just right.
+ *
+ * ======================
+ * CRT phosphor green — readable, terminal-authentic
+ *
+ *  ╔═══════════════════════════════════════════════╗
+ *  ║   _____  ___ ___  __  __  ___  _  _  ___ ___  ║
+ *  ║  |_   _|| __|| _ \|  \/  ||_ _|| \| || __|| _ \ ║
+ *  ║    | |  | _| |   /| |\/| | | | | .` || _| |   / ║
+ *  ║    |_|  |___||_|_\|_|  |_||___||_|\_||___||_|_\ ║
+ *  ║                                                   ║
+ *  ║  phosphor.green.on.black  /  scanlines.enabled    ║
+ *  ║  uptime: ∞  /  errors: 0  /  status: NOMINAL      ║
+ *  ╚═══════════════════════════════════════════════╝
+ *
+ *  $ sudo make me a sandwich
+ *    Password: ••••••••
+ *    OK
+ */
+
+/* ================================================================
+   PALETTE
+   ================================================================ */
+:root {
+    /* Terminal backgrounds */
+    --p-bg:        #060b06;
+    --p-bg-deep:   #020402;
+    --p-bg-panel:  #030703;
+
+    /* Phosphor green — BRIGHTER than v2 for readability */
+    --p-hi:        #39ff14;   /* electric: buttons, active, headings */
+    --p-mid:       #44ee55;   /* body text — high contrast, easy to read */
+    --p-lo:        #22882e;   /* secondary / labels */
+    --p-lo2:       #0d3d12;   /* borders, very dim */
+
+    /* Accent palette */
+    --p-cyan:      #00ffee;   /* SQL keywords, active nav */
+    --p-yellow:    #ffee00;   /* SQL strings */
+    --p-orange:    #ff8800;   /* SQL numbers */
+    --p-red:       #ff2244;   /* errors */
+    --p-white:     #ccffcc;   /* headings, important labels */
+
+    /* Text-shadow levels — NOT applied to body text by default */
+    --glow-sm:  0 0 5px  rgba(57,255,20,0.40);
+    --glow-md:  0 0 9px  rgba(57,255,20,0.55);
+    --glow-lg:  0 0 16px rgba(57,255,20,0.75);
+    --glow-xl:  0 0 4px  rgba(57,255,20,0.95),
+                0 0 14px rgba(57,255,20,0.60),
+                0 0 30px rgba(57,255,20,0.25);
+    --glow-box: 0 0 0 1px var(--p-lo2), 0 0 16px rgba(57,255,20,0.10);
+    --glow-box-hi: 0 0 0 1px var(--p-lo), 0 0 14px rgba(57,255,20,0.35);
+
+    /* Layout */
+    --sidebar: 295px;
+    --gap:     26px;
+}
+
+/* ================================================================
+   EASTER EGG 1 — CRT WARM-UP
+   Screen boots from black, dims, then stabilises. Fires on load.
+   ================================================================ */
+@keyframes crt-boot {
+    0%   { filter: brightness(0) contrast(4) blur(12px); opacity: 0; }
+    18%  { filter: brightness(0.15) contrast(2.5) blur(5px); opacity: 0.5; }
+    38%  { filter: brightness(0.6) contrast(1.4) blur(1px); opacity: 0.85; }
+    55%  { filter: brightness(1.5) contrast(1.1); opacity: 1; }
+    72%  { filter: brightness(0.92) contrast(1); opacity: 1; }
+    82%  { filter: brightness(1.06) contrast(1); opacity: 1; }
+    100% { filter: brightness(1) contrast(1); opacity: 1; }
+}
+
+/* ================================================================
+   EASTER EGG 2 — PERIODIC SCREEN FLICKER
+   ================================================================ */
+@keyframes crt-flicker {
+    0%, 80%, 86%, 92%, 97%, 100% { opacity: 1; }
+    81%  { opacity: 0.96; }
+    83%  { opacity: 1; }
+    87%  { opacity: 0.975; }
+    89%  { opacity: 1; }
+    93%  { opacity: 0.98; }
+    95%  { opacity: 1; }
+    98%  { opacity: 0.99; }
+}
+
+/* ================================================================
+   EASTER EGG 3 — SCAN-SWEEP LINE
+   A faint phosphor beam drifts down the screen every 12 seconds.
+   ================================================================ */
+@keyframes scan-sweep {
+    0%   { transform: translateY(0); opacity: 0; }
+    4%   { opacity: 0.55; }
+    94%  { opacity: 0.55; }
+    100% { transform: translateY(100vh); opacity: 0; }
+}
+
+/* ================================================================
+   EASTER EGG 4 — TYPEWRITER REVEAL ON H2
+   Text is clipped from the right, then revealed step by step.
+   ================================================================ */
+@keyframes type-reveal {
+    from { clip-path: inset(0 100% 0 0); }
+    to   { clip-path: inset(0 0 0 0); }
+}
+@keyframes cursor-blink-out {
+    0%, 30%  { opacity: 1; }
+    50%      { opacity: 0; }
+    70%      { opacity: 1; }
+    90%      { opacity: 0; }
+    100%     { opacity: 0; }
+}
+
+/* ================================================================
+   EASTER EGG 5 — TITLE GLITCH
+   Sidebar title randomly glitches with RGB channel shift.
+   ================================================================ */
+@keyframes title-glitch {
+    0%, 87%, 100% {
+        text-shadow: var(--glow-xl);
+        transform: none;
+        color: var(--p-hi);
+    }
+    88% {
+        text-shadow: -3px 0 var(--p-red), 3px 0 var(--p-cyan), var(--glow-xl);
+        transform: translateX(3px) skewX(-1.5deg);
+        color: var(--p-white);
+    }
+    89% {
+        text-shadow: 3px 0 var(--p-red), -3px 0 var(--p-cyan);
+        transform: translateX(-2px) scaleY(1.02);
+        color: var(--p-hi);
+    }
+    90% {
+        text-shadow: var(--glow-xl);
+        transform: translateX(1px);
+    }
+    91% {
+        text-shadow: -1px 0 var(--p-red), 1px 0 var(--p-cyan);
+        transform: translateX(-1px);
+    }
+    92% {
+        text-shadow: var(--glow-xl);
+        transform: none;
+    }
+}
+
+/* ================================================================
+   EASTER EGG 6 — ACCESS GRANTED FLASH
+   Success messages flash before settling. Like a door unlocking.
+   ================================================================ */
+@keyframes access-granted {
+    0%        { opacity: 0; border-left-color: var(--p-hi); }
+    8%, 16%   { opacity: 1; }
+    12%, 20%  { opacity: 0; }
+    28%       { opacity: 1; color: var(--p-hi); border-left-color: var(--p-hi); }
+    50%, 100% { opacity: 1; color: var(--p-mid); border-left-color: var(--p-lo); }
+}
+
+/* ================================================================
+   EASTER EGG 7 — ERROR ALARM
+   Error pulses like a red alert.
+   ================================================================ */
+@keyframes error-alarm {
+    0%, 100% {
+        border-left-color: var(--p-red);
+        box-shadow: 0 0 8px  rgba(255,34,68,0.15);
+    }
+    50% {
+        border-left-color: #ff8888;
+        box-shadow: 0 0 22px rgba(255,34,68,0.45), inset 0 0 8px rgba(255,34,68,0.06);
+    }
+}
+
+/* Shared blink */
+@keyframes blink {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0; }
+}
+
+/* ================================================================
+   CRT OVERLAYS  (fixed, pointer-events: none, above everything)
+   ================================================================ */
+
+/* Vignette removed — uncomment to restore */
+/* html::before { ... } */
+
+/* Scanlines — 4px pitch, lighter than v2 */
+html::after {
+    content: '';
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 99999;
+    background: repeating-linear-gradient(
+        0deg,
+        rgba(0,0,0,0)    0px,
+        rgba(0,0,0,0)    3px,
+        rgba(0,0,0,0.22) 3px,
+        rgba(0,0,0,0.22) 4px
+    );
+}
+
+/* Scan-sweep beam */
+body::before {
+    content: '';
+    position: fixed;
+    left: 0; right: 0; top: 0;
+    height: 2px;
+    background: linear-gradient(to right,
+        transparent 0%,
+        rgba(57,255,20,0.35) 25%,
+        rgba(57,255,20,0.75) 50%,
+        rgba(57,255,20,0.35) 75%,
+        transparent 100%
+    );
+    pointer-events: none;
+    z-index: 99997;
+    box-shadow: 0 0 8px rgba(57,255,20,0.45), 0 0 18px rgba(57,255,20,0.20);
+    animation: scan-sweep 12s linear infinite;
+}
+
+/* ================================================================
+   RESET + BASE
+   ================================================================ */
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; padding: 0; }
+
+html { animation: crt-flicker 18s ease-in-out infinite; }
+
+body {
+    font-family: 'Courier New', Courier, 'Lucida Console', Consolas, monospace;
+    font-size: 14px;
+    line-height: 1.65;
+    background-color: var(--p-bg);
+    color: var(--p-mid);
+    /* NO text-shadow on body — it blurs regular text. Only on interactive elements. */
+    width: auto;
+    /* animation: crt-boot 1.8s ease-out both; */
+}
+
+/* ================================================================
+   TYPOGRAPHY
+   ================================================================ */
+
+h1 {
+    margin: 0; padding: 0; background: none; border: none;
+    font-weight: bold; letter-spacing: 3px;
+}
+
+h2 {
+    margin: 0 0 26px; padding: 6px 0 8px;
+    background: none; border: none;
+    border-bottom: 1px solid var(--p-lo2);
+    font-size: 16px; font-weight: bold;
+    letter-spacing: 5px;
+    color: var(--p-white);
+    text-shadow: var(--glow-lg);
+    text-transform: uppercase;
+    /* Typewriter reveal */
+    animation: type-reveal 0.65s steps(26, end) both;
+}
+h2::before { content: '>> '; color: var(--p-hi); opacity: 0.75; }
+/* Blinking cursor appears after typing, then fades */
+h2::after {
+    content: '▌';
+    display: inline-block;
+    color: var(--p-hi);
+    text-shadow: var(--glow-md);
+    opacity: 0;
+    animation: cursor-blink-out 2s ease-out forwards;
+    animation-delay: 0.65s;
+}
+.rtl h2 { margin: 0 0 26px; }
+
+h3 {
+    font-size: 11px;
+    margin: 34px 0 16px; padding: 5px 8px 5px 10px;
+    border: none; border-left: 3px solid var(--p-hi);
+    background: rgba(57,255,20,0.03);
+    font-weight: bold; letter-spacing: 4px;
+    color: var(--p-hi);
+    text-shadow: var(--glow-md);
+}
+h3::before { content: '/* '; color: var(--p-lo); }
+h3::after  { content: ' */'; color: var(--p-lo); }
+
+p { margin: 0 0 10px; }
+
+/* ================================================================
+   LINKS
+   ================================================================ */
+
+a, a:visited { color: var(--p-lo); text-decoration: none; transition: color 0.08s, text-shadow 0.08s; }
+a:link:hover, a:visited:hover { color: var(--p-hi); text-decoration: underline; text-shadow: var(--glow-lg); }
+a[href*="charsets"] { display: none; }
+
+/* ================================================================
+   ROW BACKGROUND FIX
+   Adminer sets .odd { background: #F7F5F0 } on tr — nuke it.
+   ================================================================ */
+
+table     { background: var(--p-bg); border-collapse: collapse; margin: 8px 0 0; font-size: 14px; border: none; }
+tr        { background: transparent !important; }
+tr.odd    { background: transparent !important; }
+.odd      { background: transparent !important; }
+
+td, th {
+    background-color: var(--p-bg) !important;
+    border: none;
+    border-bottom: 1px solid var(--p-lo2);
+    padding: 8px 13px;
+    color: var(--p-mid);
+    /* No text-shadow — clean, readable table data */
+}
+
+/* Zebra stripe — odd rows slightly lighter */
+tr.odd td, tr.odd th, .odd td, .odd th {
+    background-color: rgba(57,255,20,0.03) !important;
+}
+
+/* Row hover */
+tbody tr:hover td, tbody tr:hover th {
+    background-color: rgba(57,255,20,0.07) !important;
+    color: var(--p-white);
+}
+
+/* Column headers */
+th {
+    background-color: var(--p-bg-deep) !important;
+    color: var(--p-hi);
+    font-weight: bold; letter-spacing: 3px; font-size: 11px;
+    text-shadow: var(--glow-sm);
+}
+table:not(.checkable) th { min-width: 100px; }
+
+thead th, thead td {
+    background-color: var(--p-bg-deep) !important;
+    color: var(--p-hi) !important;
+    border-bottom: 1px solid var(--p-lo) !important;
+    font-weight: bold; letter-spacing: 3px; font-size: 11px;
+    padding: 8px 13px;
+    text-shadow: var(--glow-sm);
+    transition: background 0.12s !important;
+}
+thead td a, thead td a:link:hover, thead td a:visited, thead td a:visited:hover,
+thead th a, thead th a:link:hover, thead th a:visited, thead th a:visited:hover {
+    color: var(--p-hi) !important; font-weight: normal; text-shadow: none;
+}
+
+/* Record edit — field name column */
+tbody th {
+    background-color: rgba(0,255,238,0.03) !important;
+    color: var(--p-cyan) !important;
+    text-shadow: 0 0 7px rgba(0,255,238,0.35);
+}
+
+/* Bordered tables */
+table.checkable, p.links + table, pre + table, #edit-fields, p + table, h3 + table, .scrollable table {
+    border: 1px solid var(--p-lo2) !important;
+    margin-bottom: 26px;
+    box-shadow: var(--glow-box);
+}
+
+.checkable tbody tr:hover td, .checkable tbody tr:hover th {
+    background-color: rgba(57,255,20,0.07) !important;
+}
+.js .checkable .checked td, .js .checkable .checked th {
+    background-color: rgba(57,255,20,0.11) !important;
+    color: var(--p-white) !important;
+}
+.checkable .checked td:first-child { box-shadow: inset 4px 0 0 var(--p-hi); }
+
+/* ================================================================
+   FIELDSETS
+   ================================================================ */
+
+fieldset { display: inline-block; padding: 5px 0 12px; margin: 0 18px 12px 0; border: none; }
+fieldset select { margin-right: 10px; }
+fieldset div p  { margin-top: 8px; }
+#fieldset-select > div, #fieldset-search > div, #fieldset-sort > div { margin-bottom: 12px; }
+
+legend {
+    display: inline-block; padding: 6px 0; margin: 0;
+    color: var(--p-hi); font-weight: bold;
+    letter-spacing: 3px; font-size: 11px;
+    text-shadow: var(--glow-sm);
+    text-transform: uppercase;
+}
+legend::before { content: '[ '; color: var(--p-lo); }
+legend::after  { content: ' ]'; color: var(--p-lo); }
+legend a, legend a:link:hover { color: inherit; text-decoration: underline; }
+
+/* ================================================================
+   CODE & PRE
+   ================================================================ */
+
+code { background: none; font-family: inherit; }
+p code, pre code, pre[contenteditable="true"] {
+    display: block; padding: 8px 12px; font-size: 13px; margin-bottom: 10px;
+    background: var(--p-bg-deep);
+    border: 1px solid var(--p-lo2); border-left: 3px solid var(--p-hi);
+    color: var(--p-mid);
+}
+
+/* ================================================================
+   LAYOUT
+   ================================================================ */
+
+#content {
+    margin: 0 var(--gap) 0 calc(var(--sidebar) + var(--gap));
+    padding: 20px 0 10px;
+}
+#content > p { color: var(--p-mid); margin-bottom: 10px; }
+#content > p + form { margin-top: 28px; }
+.rtl #content { margin: 0 calc(var(--sidebar) + var(--gap)) 0 var(--gap); padding: 40px 0 0; }
+
+/* ================================================================
+   SIDEBAR
+   ================================================================ */
+
+#menu {
+    width: var(--sidebar);
+    border-right: 1px solid var(--p-lo2);
+    box-shadow: 3px 0 24px rgba(0,0,0,0.5);
+    margin: 0; top: 0; bottom: 0;
+    position: fixed; padding: 18px;
+    box-sizing: border-box;
+    display: flex; flex-direction: column;
+    background-color: var(--p-bg-panel);
+    background-image:
+        repeating-linear-gradient(
+            0deg,
+            transparent 0px, transparent 1px,
+            rgba(0,0,0,0.25) 1px, rgba(0,0,0,0.25) 2px
+        );
+}
+
+/* EASTER EGG: boot-sequence label — fades in after the title */
+@keyframes boot-text-in {
+    0%, 40%  { opacity: 0; }
+    100%     { opacity: 1; }
+}
+#menu::before {
+    content: 'root@adminer:~$ _';
+    display: block;
+    font-size: 10px; color: var(--p-lo); letter-spacing: 1px;
+    margin-bottom: 10px;
+    animation: boot-text-in 3s ease-out both;
+}
+
+/* EASTER EGG: status panel pinned to bottom of sidebar */
+#menu::after {
+    content: '─────────────────────────\A ■  SYS: NOMINAL\A ■  DB: CONNECTED\A ■  SEC: ENCRYPTED\A ■  UPTIME: ∞';
+    white-space: pre;
+    display: block;
+    font-size: 9px; line-height: 2; letter-spacing: 1px;
+    color: var(--p-lo2);
+    margin-top: 10px; padding-top: 8px;
+    border-top: 1px solid var(--p-lo2);
+}
+
+#menu h1 {
+    background: transparent; line-height: 36px;
+    padding: 6px 0 10px; margin: 0 0 10px;
+    letter-spacing: 4px;
+    border-bottom: 1px solid var(--p-lo2);
+}
+#menu h1 a {
+    font-style: normal;
+    color: var(--p-hi);
+    text-shadow: var(--glow-xl);
+    letter-spacing: 4px;
+    animation: title-glitch 10s ease-in-out infinite;
+}
+/* Blinking cursor after title */
+#menu h1 a::after {
+    content: '_';
+    animation: blink 1.1s step-end infinite;
+    margin-left: 1px;
+    text-shadow: var(--glow-lg);
+}
+#menu h1 .version {
+    color: var(--p-lo); font-size: 10px;
+    display: block; letter-spacing: 2px; margin-top: 2px;
+    text-shadow: none;
+}
+#menu h1 #logo { display: none; }
+#menu h1::before { content: '$ '; color: var(--p-lo); }
+
+#menu p { border: none; padding: 0; }
+#menu #dbs { padding: 0; border-bottom: none; box-sizing: border-box; color: transparent; font-size: 0; }
+#menu #dbs span { visibility: hidden; }
+#menu #dbs select { outline: none; width: 100%; }
+
+#menu p.links { margin: 10px -5px; border: none; text-align: center; display: flex; flex-wrap: wrap; text-transform: uppercase; font-weight: bold; }
+#menu p.links a { padding: 5px; margin: 0; font-size: 14px; color: var(--p-lo); letter-spacing: 1px; }
+#menu p.links a:hover { color: var(--p-hi); text-shadow: var(--glow-lg); }
+#menu p.links a.active { color: var(--p-white); font-weight: bold; }
+
+#menu p.links a::before { content: '[ '; color: var(--p-lo); }
+#menu p.links a::after  { content: ' ]'; color: var(--p-lo); }
+
+/* ================================================================
+   TABLE LIST IN SIDEBAR
+   ================================================================ */
+
+#menu p, #tables { border-bottom: none; }
+
+#tables {
+    padding: 0;
+    margin: 8px -6px 0; flex: 1;
+    overflow: hidden !important; overflow-y: auto !important;
+    border-top: 1px solid var(--p-lo2);
+    padding-top: 4px;
+}
+
+#tables::-webkit-scrollbar         { width: 3px; background: transparent; }
+#tables::-webkit-scrollbar-track   { background: transparent; }
+#tables::-webkit-scrollbar-thumb   { background: var(--p-lo2); }
+#tables::-webkit-scrollbar-thumb:hover { background: var(--p-lo); }
+.rtl #tables { overflow: hidden !important; overflow-y: auto !important; }
+
+#tables li   { display: flex; }
+#tables a    { padding: 4px 10px; font-size: 14px; }
+/* plugin adds toggleVisible as 1st child → table-name link shifts to 3rd */
+#tables a:nth-child(3) { flex: 1; order: -1; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+.rtl #tables a:first-child, .rtl #tables a + a { display: block; margin-left: 12px; }
+
+#tables a                            { color: var(--p-lo); }
+#tables a:hover, #tables a:hover + a { color: var(--p-hi); text-shadow: var(--glow-sm); }
+#tables a.active, #tables a.active + a {
+    color: var(--p-cyan);
+    text-shadow: 0 0 7px rgba(0,255,238,0.55), 0 0 16px rgba(0,255,238,0.25);
+}
+#tables a.active::before { content: '> '; color: var(--p-hi); }
+#tables br { display: none; }
+#logins a, #tables a, #tables span { background: none; }
+
+/* ================================================================
+   TABLES-HIDE PLUGIN
+   ================================================================ */
+
+/* Plugin sets display:inline on revealed hidden rows — restore flex */
+#menu.hiddenVisible #tables li.hiddenTable         { display: flex !important; opacity: 0.35; }
+#menu.hiddenVisible #tables li.hiddenTable a       { color: var(--p-lo2) !important; }
+#menu.hiddenVisible #tables li.hiddenTable:hover a { color: var(--p-lo) !important; }
+
+/* select link — compact so it doesn't eat table-name space */
+#tables a.select {
+    padding: 4px 5px;
+    font-size: 11px; letter-spacing: 1px; text-transform: uppercase;
+    flex-shrink: 0; color: var(--p-lo2);
+}
+#tables a.select:hover { color: var(--p-hi); }
+#tables a.select.is-view { color: var(--p-cyan); opacity: 0.55; }
+
+/* Filter input */
+p.jsonly { margin: 0 0 8px; font-size: 11px; color: var(--p-lo); letter-spacing: 1px; }
+#filterInput { width: 100%; box-sizing: border-box; }
+
+/* Show/Hide toggle button */
+p.toggleTableVisible {
+    margin-top: 4px; padding: 6px 0 2px;
+    border-top: 1px solid var(--p-lo2);
+    font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--p-lo); user-select: none; cursor: pointer;
+}
+p.toggleTableVisible:hover                         { color: var(--p-hi); text-shadow: var(--glow-sm); }
+p.toggleTableVisible .showT::before,
+p.toggleTableVisible .hideT::before               { content: '[ '; color: var(--p-lo2); }
+p.toggleTableVisible .showT::after,
+p.toggleTableVisible .hideT::after                { content: ' ]'; color: var(--p-lo2); }
+
+/* Replace PNG eye icon with terminal glyph */
+#tables a.toggleVisible {
+    background-image: none !important;
+    width: auto !important; height: auto !important;
+    padding: 4px 3px !important;
+    font-size: 11px; line-height: 1;
+    color: transparent !important;
+    visibility: visible !important;
+    opacity: 0; transition: opacity 0.12s;
+    flex-shrink: 0; order: 10;
+    display: inline-flex !important;
+    align-items: center; justify-content: center;
+}
+#tables a.toggleVisible::before                   { content: '○'; color: var(--p-lo2); }
+#tables li.hiddenTable a.toggleVisible::before    { content: '●'; color: var(--p-lo); }
+#tables li.hiddenTable a.toggleVisible            { opacity: 1 !important; visibility: visible !important; }
+#tables.min a.toggleVisible                       { opacity: 1; }
+#tables a.toggleVisible:hover                     { text-decoration: none !important; }
+#tables a.toggleVisible:hover::before             { color: var(--p-hi); text-shadow: var(--glow-sm); }
+
+/* ================================================================
+   COLUMN TOGGLERS
+   ================================================================ */
+
+.js .column { background: var(--p-lo); border-radius: 0; padding: 2px; }
+.js .column:not(.hidden) { display: inline-flex; overflow: hidden; }
+.js .column a, .js .column a:hover {
+    color: var(--p-bg); padding: 0; width: 20px; height: 20px;
+    display: inline-flex; justify-content: center; align-items: center;
+    text-shadow: none;
+}
+.js .column a:hover { background: var(--p-hi); color: var(--p-bg); text-decoration: none; }
+
+/* ================================================================
+   BREADCRUMB
+   ================================================================ */
+
+#breadcrumb {
+    margin: 0 0 8px !important; position: static; background: none; padding: 0;
+    font-size: 14px; letter-spacing: 1px; color: var(--p-lo) !important;
+    font-weight: bold;
+}
+#breadcrumb::before { content: 'path: '; color: var(--p-lo); }
+#breadcrumb a       { color: var(--p-lo); }
+#breadcrumb a:hover { color: var(--p-mid); }
+.rtl #breadcrumb { margin: 0; padding: 20px 0 0; right: 430px; }
+
+/* ================================================================
+   LOGOUT
+   ================================================================ */
+
+.logout, .rtl .logout { top: 18px; right: var(--gap); margin: 0; }
+.rtl .logout          { right: auto; left: var(--gap); }
+.logout input         { margin: 0 !important; }
+p.logout { background: none; box-shadow: none; }
+
+/* ================================================================
+   SELECT
+   ================================================================ */
+
+select {
+    box-sizing: border-box; margin: 0;
+    border: 1px solid var(--p-lo2);
+    padding: 7px 28px 7px 10px;
+    font-size: 13px; font-family: inherit;
+    color: var(--p-mid);
+    background-color: rgba(57,255,20,0.04);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2344ee55'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 9px center;
+    -webkit-appearance: none; appearance: none;
+    outline: none; display: inline-block; vertical-align: middle;
+    transition: border-color 0.1s, box-shadow 0.1s; border-radius: 0;
+}
+select:focus {
+    border-color: var(--p-lo); outline: none;
+    box-shadow: var(--glow-box-hi);
+}
+option { color: #33cc44; background-color: #020602; }
+.layout .function select { min-width: 130px; }
+
+/* ================================================================
+   TEXT INPUTS
+   ================================================================ */
+
+input:not([type]), input[type="color"], input[type="email"], input[type="number"],
+input[type="password"], input[type="tel"], input[type="url"],
+input[type="text"], input[type="search"], textarea {
+    border: 1px solid var(--p-lo2);
+    padding: 7px 10px; margin: 0;
+    box-sizing: border-box; font-size: 13px; font-family: inherit;
+    color: var(--p-mid);
+    background-color: rgba(57,255,20,0.04);
+    border-radius: 0;
+    transition: border-color 0.1s, box-shadow 0.1s;
+    vertical-align: middle; outline: none;
+    caret-color: var(--p-hi);
+}
+input:not([type]):focus, input[type="color"]:focus, input[type="email"]:focus,
+input[type="number"]:focus, input[type="password"]:focus, input[type="tel"]:focus,
+input[type="url"]:focus, input[type="text"]:focus, input[type="search"]:focus,
+textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--p-lo);
+    box-shadow: 0 0 0 1px var(--p-lo2), 0 0 14px rgba(57,255,20,0.22), inset 0 0 4px rgba(57,255,20,0.06);
+}
+table:not(#table) input:not([type]), table:not(#table) input[type="color"],
+table:not(#table) input[type="email"], table:not(#table) input[type="number"],
+table:not(#table) input[type="password"], table:not(#table) input[type="tel"],
+table:not(#table) input[type="url"], table:not(#table) input[type="text"],
+table:not(#table) input[type="search"] { min-width: 240px; }
+
+/* ================================================================
+   BUTTONS
+   ================================================================ */
+
+input[type="submit"], input[type="button"] {
+    border: 1px solid var(--p-lo);
+    padding: 0 20px; cursor: pointer; outline: none;
+    background: rgba(57,255,20,0.05);
+    color: var(--p-hi);
+    font-weight: bold; font-family: inherit;
+    font-size: 11px; letter-spacing: 3px;
+    line-height: 33px; border-radius: 0;
+    transition: all 0.1s;
+    text-shadow: var(--glow-sm);
+}
+input[type="submit"]:hover, input[type="button"]:hover {
+    background: rgba(57,255,20,0.13);
+    border-color: var(--p-hi);
+    color: var(--p-white);
+    box-shadow:
+        0 0 6px  rgba(57,255,20,0.55),
+        0 0 20px rgba(57,255,20,0.22),
+        inset 0 0 8px rgba(57,255,20,0.07);
+    text-shadow: var(--glow-xl);
+}
+input[type="submit"]:active, input[type="button"]:active {
+    /* EASTER EGG: pressing a button causes a micro-glitch */
+    filter: brightness(1.8) hue-rotate(10deg);
+    transition: none;
+}
+input[type="submit"][disabled], input[type="button"][disabled],
+input[type="submit"][disabled]:hover, input[type="button"][disabled]:hover {
+    background: transparent !important; color: var(--p-lo2) !important;
+    border-color: var(--p-lo2) !important; cursor: not-allowed;
+    box-shadow: none !important; text-shadow: none !important;
+    filter: none !important;
+}
+.logout input[type="submit"] {
+    color: var(--p-lo); background: transparent; border: none; box-shadow: none; font-size: 10px;
+}
+.logout input[type="submit"]:hover {
+    color: var(--p-hi); text-shadow: var(--glow-lg); background: transparent; box-shadow: none;
+}
+button.icon.icon-move { border-radius: 0; background-color: var(--p-bg-deep); opacity: 1; color: var(--p-hi); }
+
+/* ================================================================
+   CHECKBOXES & RADIOS
+   ================================================================ */
+
+input[type="checkbox"], input[type="radio"] {
+    width: 14px; height: 14px;
+    background: transparent;
+    border: 1px solid var(--p-lo); border-radius: 0;
+    -webkit-appearance: none; appearance: none;
+    cursor: pointer; position: relative; margin: 3px 5px;
+    transition: border-color 0.1s, box-shadow 0.15s; vertical-align: middle;
+}
+input[type="checkbox"]:focus, input[type="radio"]:focus {
+    outline: none; border-color: var(--p-hi);
+    box-shadow: 0 0 7px rgba(57,255,20,0.5);
+}
+input[type="checkbox"]:checked, input[type="radio"]:checked {
+    background-color: rgba(57,255,20,0.14); border-color: var(--p-hi);
+    /* EASTER EGG: checked state glows like an indicator lamp */
+    box-shadow: 0 0 6px rgba(57,255,20,0.6), 0 0 14px rgba(57,255,20,0.25);
+}
+input[type="checkbox"]:checked::before {
+    content: "X";
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--p-hi); font-size: 10px; font-weight: bold;
+    text-shadow: var(--glow-md);
+}
+input[type="radio"]:checked::before {
+    content: "●";
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--p-hi); font-size: 9px;
+    text-shadow: var(--glow-md);
+}
+
+/* ================================================================
+   ICONS / TOOLTIP / LABELS
+   ================================================================ */
+
+.icon, .icon:hover {
+    border-radius: 0; background-color: var(--p-lo); opacity: 0.55;
+    filter: hue-rotate(80deg) saturate(0.6);
+}
+.icon:hover { opacity: 0.9; }
+
+#help {
+    background-color: var(--p-bg-deep); border: 1px solid var(--p-lo2);
+    box-shadow: var(--glow-box); color: var(--p-mid); font-family: inherit; font-size: 12px; border-radius: 0;
+}
+
+label { cursor: pointer; margin-right: 6px; font-size: 13px; color: var(--p-mid); }
+label.block { display: flex; align-items: center; }
+*[align="right"] > label.block { justify-content: flex-end; }
+form p label { display: inline-flex; vertical-align: middle; align-items: center; margin: 0 6px; font-size: 12px; }
+form p input  { margin-right: 8px; }
+#form > p     { color: var(--p-mid); margin-bottom: 10px; }
+
+/* ================================================================
+   MESSAGES & ERRORS
+   ================================================================ */
+
+.error, .message {
+    margin: 0 0 26px; padding: 10px 14px 10px 16px;
+    font-size: 14px; border-radius: 0;
+    border: 1px solid; border-left-width: 4px; font-family: inherit;
+}
+
+/* SUCCESS — flashes "ACCESS GRANTED" style before settling */
+.message {
+    color: var(--p-mid);
+    background: rgba(57,255,20,0.04);
+    border-color: var(--p-lo);
+    font-size: 14px;
+    animation: access-granted 1.6s ease-out both;
+}
+.message::before {
+    content: '[ OK ] ';
+    color: var(--p-hi); font-weight: bold;
+    text-shadow: var(--glow-md);
+}
+
+/* ERROR — pulses like a red alert */
+.error {
+    color: var(--p-red);
+    background: rgba(255,34,68,0.06);
+    border-color: var(--p-red);
+    text-shadow: 0 0 6px rgba(255,34,68,0.45);
+    animation: error-alarm 1.2s ease-in-out infinite;
+}
+.error::before { content: '[ERR] '; font-weight: bold; }
+.error b { background: inherit; font-weight: bold; }
+
+/* ================================================================
+   CONTENT LINKS BAR
+   ================================================================ */
+
+#content p.links { margin: -8px 0 12px -12px; }
+#content p.links a {
+    padding: 10px 12px; margin: 0; display: table-cell;
+    color: var(--p-lo); font-size: 13px; letter-spacing: 2px;
+    text-transform:uppercase; font-weight: bold;
+}
+#content p.links a:last-child { padding-right: 18px; }
+#content p.links a:hover { color: var(--p-hi); text-shadow: var(--glow-sm); }
+#content p.links a.active {
+    font-weight: bold; background: rgba(57,255,20,0.05);
+    color: var(--p-white); text-shadow: var(--glow-md);
+    border-bottom: 2px solid var(--p-hi);
+}
+#content p.links a.active::before { content: '> '; }
+#content .links + p { color: var(--p-lo); }
+
+/* ================================================================
+   SQL EDITOR (JUSH)
+   ================================================================ */
+
+.sqlarea { width: 100%; caret-color: var(--p-hi); }
+.sqlarea.jush {
+    border: 1px solid var(--p-lo2) !important;
+    border-left: 3px solid var(--p-lo) !important;
+    padding: 12px 14px !important; margin: 0;
+    box-sizing: border-box; font-size: 13px; line-height: 1.75;
+    background: var(--p-bg-deep); color: var(--p-mid);
+    border-radius: 0; outline: none !important;
+    transition: border-color 0.1s, box-shadow 0.1s;
+}
+.sqlarea.jush:focus {
+    border-color: var(--p-lo) !important;
+    border-left-color: var(--p-hi) !important;
+    box-shadow: var(--glow-box-hi);
+}
+
+/* JUSH syntax highlighting */
+.jush { color: var(--p-mid); }
+
+/* SQL keywords — cyan, bold */
+.jush a { color: var(--p-cyan); text-decoration: none; font-weight: bold; text-shadow: 0 0 7px rgba(0,255,238,0.45); }
+.jush-sql a, .jush-sql_code a, .jush-sqlite a,
+.jush-pgsql a, .jush-mssql a, .jush-oracle a, .jush-simpledb a {
+    color: var(--p-cyan); font-weight: bold; text-shadow: 0 0 7px rgba(0,255,238,0.45);
+}
+
+/* String literals — bright yellow, clearly distinct */
+.jush-bac, .jush-php_bac, .jush-bra, .jush-mssql_bra, .jush-sqlite_quo,
+.jush-php_quo, .jush-quo, .jush-quo_one, .jush-php_eot, .jush-apo,
+.jush-sql_apo, .jush-sqlite_apo, .jush-sql_quo, .jush-sql_eot {
+    color: var(--p-yellow);
+    text-shadow: 0 0 7px rgba(255,238,0,0.40);
+}
+
+/* Numbers — orange */
+.jush-num, .jush-clr {
+    color: var(--p-orange);
+    text-shadow: 0 0 6px rgba(255,136,0,0.40);
+}
+
+.jush-sql + .time { padding-left: 12px; color: var(--p-lo); font-size: 11px; }
+.jush-sql + .time + a { margin-left: 5px; }
+
+/* ================================================================
+   FOOTER
+   ================================================================ */
+
+.footer { border-top: none; margin-right: calc(-1 * var(--gap)); box-shadow: none; bottom: auto; }
+.footer > div {
+    margin-left: calc(-1 * var(--gap));
+    background: var(--p-bg); border-top: 1px dashed var(--p-lo2);
+    padding: 10px 0 10px var(--gap);
+}
+/* EASTER EGG: footer shows fake system status line */
+.footer > div::after {
+    content: 'sys:nominal  ·  mem:free  ·  sec:encrypted  ·  access:granted';
+    display: block; font-size: 9px; color: var(--p-lo2);
+    letter-spacing: 2px;
+    margin-top: 8px; text-align: right;
+    padding-right: 8px;
+}
+.footer + div {
+    margin-left: calc(-1 * var(--gap)); padding: 10px 0 10px var(--gap);
+    background: var(--p-bg); margin-right: calc(-1 * var(--gap));
+}
+.footer fieldset { margin-bottom: 0; padding-bottom: 0; }
+
+/* ================================================================
+   SCHEMA DIAGRAM
+   ================================================================ */
+
+#schema .table {
+    padding: 5px; background: var(--p-bg);
+    border: 1px solid var(--p-lo2); box-shadow: var(--glow-box);
+}
+#schema .table a {
+    display: block; margin: -5px -5px 5px; padding: 8px 10px;
+    background: var(--p-bg-deep); color: var(--p-hi);
+    font-weight: bold; letter-spacing: 1px; font-size: 11px;
+    text-shadow: var(--glow-sm);
+}
+#schema .table br   { display: none; }
+#schema .table span { display: block; padding: 2px 5px; font-size: 12px; color: var(--p-mid); }
+#schema .references div { border-color: var(--p-lo2) !important; }
+#schema .table:hover .references div { border-color: var(--p-lo) !important; }
+#schema div.table a      { color: var(--p-hi); }
+#schema div.table a > b  { font-weight: normal !important; }
+#schema div.table > span { color: var(--p-lo); }
+
+#schema .table i span { color: var(--p-white); font-style: normal; }
+.char   { color: var(--p-lo); }
+.date   { color: var(--p-cyan); }
+.enum   { color: var(--p-orange); }
+.binary { color: var(--p-red); }
+
+/* ================================================================
+   LANGUAGE SELECT / MISC
+   ================================================================ */
+
+#lang {
+    position: fixed; top: 44px; right: 100%; z-index: 10;
+    margin-right: calc(-1 * var(--sidebar) + 18px);
+    line-height: normal; padding: 0; left: auto; font-size: 0;
+}
+#lang select {
+    font-size: 10px; padding: 0; border: none; background: none;
+    -webkit-appearance: none; appearance: none;
+    cursor: pointer; outline: none; width: 65px; color: var(--p-lo);
+    text-align: right; text-align-last: right;
+}
+#lang select option { text-align: right; }
+.rtl #lang { margin-right: 0; left: 100%; margin-left: -261px; right: auto; }
+
+.size { width: 70px; }
+
+.js .checkable .checked a { color: var(--p-cyan) !important; transition: background 0.12s !important; }
+.js .checkable .checked td, .js .checkable .checked th {
+    color: var(--p-white) !important; background-color: rgba(57,255,20,0.11) !important;
+    transition: background 0.15s !important;
+}
+
+/* ================================================================
+   RESPONSIVE
+   ================================================================ */
+
+@media all and (max-width: 800px) { #menu { box-shadow: none; border-color: var(--p-lo2); } }
+
+@media print {
+    .logout { display: none; }
+    #breadcrumb { position: static; }
+    #content { margin: 0; }
+    html::before, html::after, body::before { display: none; }
+    html { animation: none; }
+    body { animation: none; filter: none; }
+}
+
+/* ================================================================
+   EASTER EGG 8 — RANDOM ELEMENT GLITCH
+   JS companion (adminer-terminal.js) picks a random visible element
+   every 7–22 s and applies .js-terminal-glitch for one cycle.
+   ================================================================ */
+@keyframes elem-glitch {
+    0%   {
+        text-shadow: -3px 0 var(--p-red), 3px 0 var(--p-cyan), var(--glow-xl);
+        transform: translateX(3px) skewX(-1.5deg);
+        color: var(--p-white);
+    }
+    20%  {
+        text-shadow: 3px 0 var(--p-red), -3px 0 var(--p-cyan);
+        transform: translateX(-2px) scaleY(1.02);
+        color: var(--p-hi);
+    }
+    40%  { text-shadow: var(--glow-xl); transform: translateX(1px); }
+    60%  { text-shadow: -1px 0 var(--p-red), 1px 0 var(--p-cyan); transform: translateX(-1px); }
+    80%  { text-shadow: var(--glow-xl); transform: none; }
+    100% { text-shadow: inherit; transform: none; color: inherit; }
+}
+
+.js-terminal-glitch {
+    animation: elem-glitch 0.35s steps(1, end) both !important;
+    display: inline-block !important;
+}
+
+/*
+ *  ╔══════════════════════════════════════════════╗
+ *  ║                                              ║
+ *  ║  YOU HAVE REACHED THE END OF THE STYLESHEET  ║
+ *  ║                                              ║
+ *  ║  $ rm -rf /  →  permission denied            ║
+ *  ║  $ sudo rm -rf /  →  are you sure? [y/N] n   ║
+ *  ║                                              ║
+ *  ║  SYS: no errors detected                     ║
+ *  ║  SYS: have a nice day, operator              ║
+ *  ║  SYS: connection closed.                     ║
+ *  ║                                              ║
+ *  ╚══════════════════════════════════════════════╝
+ */
